@@ -1,0 +1,91 @@
+CREATE TABLE vai_tro (
+    ma_vai_tro INT PRIMARY KEY AUTO_INCREMENT,
+    ten_vai_tro VARCHAR(50) NOT NULL -- admin, thủ thư, độc giả
+);
+
+CREATE TABLE nguoi_dung (
+    ma_nguoi_dung INT PRIMARY KEY AUTO_INCREMENT,
+    ten_dang_nhap VARCHAR(50) UNIQUE NOT NULL,
+    mat_khau VARCHAR(255) NOT NULL,
+    ho_ten VARCHAR(100),
+    email VARCHAR(100),
+    so_dien_thoai VARCHAR(20),
+    ma_vai_tro INT,
+    ngay_tao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    trang_thai TINYINT DEFAULT 1,
+    FOREIGN KEY (ma_vai_tro) REFERENCES vai_tro(ma_vai_tro)
+);
+
+CREATE TABLE the_loai (
+    ma_the_loai INT PRIMARY KEY AUTO_INCREMENT,
+    ten_the_loai VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE nha_xuat_ban (
+    ma_nxb INT PRIMARY KEY AUTO_INCREMENT,
+    ten_nxb VARCHAR(100) NOT NULL,
+    dia_chi VARCHAR(200),
+    so_dien_thoai VARCHAR(20)
+);
+
+CREATE TABLE ngon_ngu (
+    ma_ngon_ngu INT PRIMARY KEY AUTO_INCREMENT,
+    ten_ngon_ngu VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE khu_vuc_luu_tru (
+    ma_khu_vuc INT PRIMARY KEY AUTO_INCREMENT,
+    ma_ke VARCHAR(20),
+    mo_ta VARCHAR(200)
+);
+
+CREATE TABLE sach (
+    ma_sach INT PRIMARY KEY AUTO_INCREMENT,
+    tieu_de VARCHAR(200) NOT NULL,
+    tac_gia VARCHAR(100),
+    isbn VARCHAR(30),
+    ma_the_loai INT,
+    ma_nxb INT,
+    ma_ngon_ngu INT,
+    nam_xuat_ban INT,
+    mo_ta TEXT,
+    tong_so_luong INT DEFAULT 0,
+    url_bia_sach VARCHAR(255),
+    FOREIGN KEY (ma_the_loai) REFERENCES the_loai(ma_the_loai),
+    FOREIGN KEY (ma_nxb) REFERENCES nha_xuat_ban(ma_nxb),
+    FOREIGN KEY (ma_ngon_ngu) REFERENCES ngon_ngu(ma_ngon_ngu)
+);
+
+CREATE TABLE kho_sach (
+    ma_kho INT PRIMARY KEY AUTO_INCREMENT,
+    ma_sach INT,
+    ma_khu_vuc INT,
+    so_luong_con INT DEFAULT 0,
+    tinh_trang VARCHAR(100),
+    FOREIGN KEY (ma_sach) REFERENCES sach(ma_sach),
+    FOREIGN KEY (ma_khu_vuc) REFERENCES khu_vuc_luu_tru(ma_khu_vuc)
+);
+
+CREATE TABLE muon_tra (
+    ma_muon INT PRIMARY KEY AUTO_INCREMENT,
+    ma_nguoi_dung INT,
+    ma_sach INT,
+    ngay_muon DATE,
+    han_tra DATE,
+    ngay_tra DATE,
+    trang_thai VARCHAR(50), -- đang mượn, đã trả, quá hạn
+    so_lan_gia_han INT DEFAULT 0,
+    tien_phat DECIMAL(10,2) DEFAULT 0,
+    FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(ma_nguoi_dung),
+    FOREIGN KEY (ma_sach) REFERENCES sach(ma_sach)
+);
+
+CREATE TABLE dat_sach (
+    ma_dat INT PRIMARY KEY AUTO_INCREMENT,
+    ma_nguoi_dung INT,
+    ma_sach INT,
+    ngay_dat DATE,
+    trang_thai VARCHAR(50), -- đang xử lý, đã duyệt, huỷ
+    FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(ma_nguoi_dung),
+    FOREIGN KEY (ma_sach) REFERENCES sach(ma_sach)
+);

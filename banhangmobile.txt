@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng Dụng Bán Hàng</title>
+    <!-- Thêm thư viện Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #f5f7fa;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        /* Custom scrollbar for mobile feel */
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+        .mobile-view {
+            max-width: 420px;
+            margin: auto;
+            min-height: 100vh;
+            background-color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center">
+
+    <!-- Mobile App Container -->
+    <div id="app" class="mobile-view relative overflow-hidden">
+        
+        <!-- Header cho toàn bộ ứng dụng -->
+        <header class="bg-blue-600 text-white p-4 flex items-center justify-between shadow-lg z-10 sticky top-0">
+            <button id="back-button" class="text-white text-xl hidden">&lt;</button>
+            <h1 id="header-title" class="text-xl font-bold mx-auto">Trang Chủ</h1>
+            <button id="cart-button" class="relative">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="white" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.182 1.94-.963 2.684l-.196.223h12.555a2 2 0 001.782-2.858l-1.39-2.085z" />
+                </svg>
+                <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">0</span>
+            </button>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="p-4 overflow-y-auto" style="height: calc(100vh - 64px);">
+            
+            <!-- Trang chủ -->
+            <div id="home-page" class="page active">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Chào mừng đến với cửa hàng!</h2>
+                
+                <!-- Danh mục sản phẩm -->
+                <section class="mb-6">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">Danh mục</h3>
+                    <div id="category-list" class="flex overflow-x-auto space-x-4 pb-2">
+                        <!-- Danh mục sẽ được thêm bằng JS -->
+                    </div>
+                </section>
+                
+                <!-- Sản phẩm nổi bật -->
+                <section>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">Sản phẩm nổi bật</h3>
+                    <div id="featured-products" class="grid grid-cols-2 gap-4">
+                        <!-- Sản phẩm sẽ được thêm bằng JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Trang sản phẩm -->
+            <div id="products-page" class="page">
+                <h2 id="products-page-title" class="text-2xl font-bold mb-4 text-gray-800">Sản Phẩm</h2>
+                <div id="product-list" class="grid grid-cols-2 gap-4">
+                    <!-- Sản phẩm sẽ được thêm bằng JS -->
+                </div>
+            </div>
+
+            <!-- Trang chi tiết sản phẩm -->
+            <div id="product-detail-page" class="page">
+                <img id="product-image" src="" alt="Product Image" class="w-full h-64 object-cover rounded-xl mb-4 shadow-md">
+                <div class="p-4 bg-gray-50 rounded-xl">
+                    <h2 id="product-name" class="text-3xl font-bold text-gray-800 mb-2"></h2>
+                    <p id="product-price" class="text-2xl font-bold text-red-500 mb-4"></p>
+                    <p id="product-description" class="text-gray-600 mb-6 leading-relaxed"></p>
+                    <button id="add-to-cart-btn" class="w-full bg-green-500 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-green-600 transition-colors">Thêm vào giỏ hàng</button>
+                </div>
+            </div>
+
+            <!-- Trang giỏ hàng -->
+            <div id="cart-page" class="page">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Giỏ Hàng</h2>
+                <div id="cart-items" class="space-y-4">
+                    <!-- Các mặt hàng trong giỏ sẽ được thêm bằng JS -->
+                </div>
+                <div id="empty-cart-message" class="text-center text-gray-500 text-lg mt-10 hidden">Giỏ hàng của bạn đang trống.</div>
+                
+                <div class="mt-8 border-t border-gray-200 pt-4">
+                    <div class="flex justify-between items-center text-lg font-bold text-gray-800">
+                        <span>Tổng cộng:</span>
+                        <span id="cart-total">0 đ</span>
+                    </div>
+                    <button id="checkout-button" class="w-full bg-blue-500 text-white font-bold py-3 rounded-xl mt-4 shadow-lg hover:bg-blue-600 transition-colors">Thanh Toán</button>
+                </div>
+            </div>
+
+            <!-- Trang thanh toán -->
+            <div id="checkout-page" class="page">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Thanh Toán</h2>
+                
+                <section class="bg-gray-50 p-4 rounded-xl mb-6 shadow-md">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-700">Thông tin đơn hàng</h3>
+                    <div id="checkout-summary" class="space-y-2">
+                        <!-- Tóm tắt đơn hàng sẽ được thêm bằng JS -->
+                    </div>
+                    <div class="flex justify-between items-center text-lg font-bold text-gray-800 border-t pt-2 mt-2 border-gray-200">
+                        <span>Tổng cộng:</span>
+                        <span id="checkout-total">0 đ</span>
+                    </div>
+                </section>
+                
+                <button id="place-order-button" class="w-full bg-green-500 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-green-600 transition-colors">Đặt hàng</button>
+            </div>
+            
+        </main>
+    </div>
+
+    <script>
+        // Dữ liệu giả định
+        const mockData = {
+            categories: [
+                { id: '1', name: 'Điện thoại', image: 'https://placehold.co/100x100/A0B2C3/FFF?text=Phone' },
+                { id: '2', name: 'Máy tính', image: 'https://placehold.co/100x100/C3A0B2/FFF?text=Laptop' },
+                { id: '3', name: 'Phụ kiện', image: 'https://placehold.co/100x100/B2C3A0/FFF?text=Accessory' },
+            ],
+            products: [
+                { id: 'p1', name: 'iPhone 15 Pro Max', price: 28990000, categoryId: '1', description: 'Chiếc điện thoại mạnh mẽ nhất của Apple với hiệu năng vượt trội và camera đỉnh cao.', image: 'https://placehold.co/300x300/F0F0F0/000?text=iPhone' },
+                { id: 'p2', name: 'Samsung Galaxy S24 Ultra', price: 26990000, categoryId: '1', description: 'Đỉnh cao công nghệ Android với bút S Pen tích hợp và khả năng AI mạnh mẽ.', image: 'https://placehold.co/300x300/F0F0F0/000?text=Galaxy' },
+                { id: 'p3', name: 'MacBook Pro M3', price: 35000000, categoryId: '2', description: 'Sức mạnh vượt trội cho công việc chuyên nghiệp, thiết kế sang trọng và pin cực trâu.', image: 'https://placehold.co/300x300/F0F0F0/000?text=MacBook' },
+                { id: 'p4', name: 'Bàn phím cơ DareU EK87', price: 1500000, categoryId: '3', description: 'Trải nghiệm gõ phím tuyệt vời với các phím bấm nhạy, độ bền cao và đèn nền RGB.', image: 'https://placehold.co/300x300/F0F0F0/000?text=Keyboard' },
+                { id: 'p5', name: 'Chuột Logitech MX Master 3S', price: 2800000, categoryId: '3', description: 'Chuột không dây cao cấp dành cho mọi công việc, thiết kế công thái học và cuộn siêu tốc.', image: 'https://placehold.co/300x300/F0F0F0/000?text=Mouse' },
+                { id: 'p6', name: 'iPad Pro M4', price: 24000000, categoryId: '2', description: 'Máy tính bảng siêu mỏng, siêu mạnh mẽ, màn hình OLED sắc nét và hiệu năng đáng kinh ngạc.', image: 'https://placehold.co/300x300/F0F0F0/000?text=iPad' },
+            ],
+        };
+
+        let cart = []; // Mảng để lưu trữ các sản phẩm trong giỏ hàng
+
+        // Quản lý trạng thái UI và điều hướng
+        const pages = ['home-page', 'products-page', 'product-detail-page', 'cart-page', 'checkout-page'];
+        const backButton = document.getElementById('back-button');
+        const headerTitle = document.getElementById('header-title');
+        const cartButton = document.getElementById('cart-button');
+        const cartCount = document.getElementById('cart-count');
+        const history = ['home-page']; // Lịch sử điều hướng
+
+        function navigateTo(pageId, params = {}) {
+            pages.forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            // Cập nhật tiêu đề và nút quay lại
+            switch (pageId) {
+                case 'home-page':
+                    headerTitle.textContent = 'Trang Chủ';
+                    backButton.classList.add('hidden');
+                    break;
+                case 'products-page':
+                    headerTitle.textContent = 'Sản Phẩm';
+                    backButton.classList.remove('hidden');
+                    renderProducts(params.categoryId);
+                    break;
+                case 'product-detail-page':
+                    headerTitle.textContent = 'Chi Tiết';
+                    backButton.classList.remove('hidden');
+                    renderProductDetail(params.productId);
+                    break;
+                case 'cart-page':
+                    headerTitle.textContent = 'Giỏ Hàng';
+                    backButton.classList.remove('hidden');
+                    renderCart();
+                    break;
+                case 'checkout-page':
+                    headerTitle.textContent = 'Thanh Toán';
+                    backButton.classList.remove('hidden');
+                    renderCheckout();
+                    break;
+            }
+
+            // Cập nhật lịch sử
+            if (history[history.length - 1] !== pageId) {
+                history.push(pageId);
+            }
+        }
+        
+        // Xử lý nút quay lại
+        backButton.addEventListener('click', () => {
+            if (history.length > 1) {
+                history.pop();
+                const previousPage = history[history.length - 1];
+                navigateTo(previousPage);
+            }
+        });
+
+        // Xử lý nút giỏ hàng
+        cartButton.addEventListener('click', () => {
+            navigateTo('cart-page');
+        });
+
+        // Cập nhật số lượng sản phẩm trên icon giỏ hàng
+        function updateCartCount() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            cartCount.textContent = count;
+        }
+
+        // Render trang chủ
+        function renderHomePage() {
+            const categoryList = document.getElementById('category-list');
+            const featuredProducts = document.getElementById('featured-products');
+            categoryList.innerHTML = '';
+            featuredProducts.innerHTML = '';
+
+            // Render danh mục
+            mockData.categories.forEach(category => {
+                const categoryCard = document.createElement('div');
+                categoryCard.className = 'flex-none w-24 h-24 p-2 bg-gray-100 rounded-xl shadow-md flex flex-col items-center justify-center cursor-pointer hover:bg-gray-200 transition-colors';
+                categoryCard.innerHTML = `
+                    <img src="${category.image}" alt="${category.name}" class="w-12 h-12 rounded-full mb-1">
+                    <span class="text-sm font-semibold text-center">${category.name}</span>
+                `;
+                categoryCard.addEventListener('click', () => {
+                    navigateTo('products-page', { categoryId: category.id });
+                });
+                categoryList.appendChild(categoryCard);
+            });
+
+            // Render sản phẩm nổi bật
+            mockData.products.slice(0, 4).forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-gray-50 rounded-xl p-3 shadow-md flex flex-col items-center cursor-pointer hover:shadow-lg transition-shadow';
+                productCard.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-32 object-cover rounded-md mb-2">
+                    <h4 class="text-base font-semibold text-gray-800 truncate w-full text-center">${product.name}</h4>
+                    <p class="text-sm text-red-500 font-bold">${product.price.toLocaleString('vi-VN')} đ</p>
+                `;
+                productCard.addEventListener('click', () => {
+                    navigateTo('product-detail-page', { productId: product.id });
+                });
+                featuredProducts.appendChild(productCard);
+            });
+        }
+
+        // Render trang sản phẩm
+        function renderProducts(categoryId) {
+            const productList = document.getElementById('product-list');
+            const productsPageTitle = document.getElementById('products-page-title');
+            productList.innerHTML = '';
+
+            const category = mockData.categories.find(c => c.id === categoryId);
+            productsPageTitle.textContent = category ? category.name : 'Sản Phẩm';
+
+            const filteredProducts = mockData.products.filter(p => p.categoryId === categoryId);
+            if (filteredProducts.length === 0) {
+                productList.innerHTML = `<p class="text-center text-gray-500 col-span-2 mt-10">Chưa có sản phẩm nào trong danh mục này.</p>`;
+                return;
+            }
+
+            filteredProducts.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-gray-50 rounded-xl p-3 shadow-md flex flex-col items-center cursor-pointer hover:shadow-lg transition-shadow';
+                productCard.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-32 object-cover rounded-md mb-2">
+                    <h4 class="text-base font-semibold text-gray-800 truncate w-full text-center">${product.name}</h4>
+                    <p class="text-sm text-red-500 font-bold">${product.price.toLocaleString('vi-VN')} đ</p>
+                `;
+                productCard.addEventListener('click', () => {
+                    navigateTo('product-detail-page', { productId: product.id });
+                });
+                productList.appendChild(productCard);
+            });
+        }
+
+        // Render trang chi tiết sản phẩm
+        function renderProductDetail(productId) {
+            const product = mockData.products.find(p => p.id === productId);
+            if (!product) return;
+
+            document.getElementById('product-image').src = product.image;
+            document.getElementById('product-name').textContent = product.name;
+            document.getElementById('product-price').textContent = product.price.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('product-description').textContent = product.description;
+
+            const addToCartBtn = document.getElementById('add-to-cart-btn');
+            addToCartBtn.onclick = () => {
+                const existingItem = cart.find(item => item.id === product.id);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ ...product, quantity: 1 });
+                }
+                updateCartCount();
+                navigateTo('cart-page');
+            };
+        }
+
+        // Render trang giỏ hàng
+        function renderCart() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            const emptyMessage = document.getElementById('empty-cart-message');
+            cartItemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                emptyMessage.classList.remove('hidden');
+                cartTotalElement.textContent = '0 đ';
+                return;
+            } else {
+                emptyMessage.classList.add('hidden');
+            }
+
+            cart.forEach(item => {
+                const cartItemElement = document.createElement('div');
+                cartItemElement.className = 'flex items-center p-3 bg-gray-50 rounded-xl shadow-md';
+                cartItemElement.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-md mr-4">
+                    <div class="flex-1">
+                        <h4 class="text-base font-semibold text-gray-800 truncate">${item.name}</h4>
+                        <p class="text-sm text-red-500 font-bold">${item.price.toLocaleString('vi-VN')} đ</p>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <button class="quantity-btn decrease bg-gray-200 text-gray-700 w-6 h-6 rounded-full flex items-center justify-center font-bold text-sm" data-id="${item.id}">-</button>
+                            <span class="text-base font-semibold text-gray-800">${item.quantity}</span>
+                            <button class="quantity-btn increase bg-gray-200 text-gray-700 w-6 h-6 rounded-full flex items-center justify-center font-bold text-sm" data-id="${item.id}">+</button>
+                        </div>
+                    </div>
+                    <button class="remove-btn text-red-500 text-sm font-semibold ml-auto" data-id="${item.id}">Xóa</button>
+                `;
+                cartItemsContainer.appendChild(cartItemElement);
+            });
+
+            // Gắn sự kiện cho các nút
+            cartItemsContainer.querySelectorAll('.quantity-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id;
+                    const item = cart.find(i => i.id === id);
+                    if (item) {
+                        if (e.target.classList.contains('increase')) {
+                            item.quantity++;
+                        } else if (item.quantity > 1) {
+                            item.quantity--;
+                        }
+                        renderCart(); // Render lại giỏ hàng
+                    }
+                });
+            });
+
+            cartItemsContainer.querySelectorAll('.remove-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id;
+                    cart = cart.filter(i => i.id !== id);
+                    updateCartCount();
+                    renderCart(); // Render lại giỏ hàng
+                });
+            });
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotalElement.textContent = total.toLocaleString('vi-VN') + ' đ';
+        }
+
+        // Render trang thanh toán
+        function renderCheckout() {
+            const checkoutSummary = document.getElementById('checkout-summary');
+            const checkoutTotalElement = document.getElementById('checkout-total');
+            checkoutSummary.innerHTML = '';
+
+            let total = 0;
+            if (cart.length === 0) {
+                 checkoutSummary.innerHTML = `<p class="text-center text-gray-500 mt-10">Không có sản phẩm để thanh toán.</p>`;
+                 return;
+            }
+
+            cart.forEach(item => {
+                const summaryItem = document.createElement('div');
+                summaryItem.className = 'flex justify-between';
+                summaryItem.innerHTML = `
+                    <span>${item.name} x ${item.quantity}</span>
+                    <span>${(item.price * item.quantity).toLocaleString('vi-VN')} đ</span>
+                `;
+                checkoutSummary.appendChild(summaryItem);
+                total += item.price * item.quantity;
+            });
+            checkoutTotalElement.textContent = total.toLocaleString('vi-VN') + ' đ';
+        }
+
+        // Gắn sự kiện cho các nút điều hướng
+        document.getElementById('checkout-button').addEventListener('click', () => {
+            if (cart.length > 0) {
+                navigateTo('checkout-page');
+            }
+        });
+
+        document.getElementById('place-order-button').addEventListener('click', () => {
+            alert('Đặt hàng thành công!');
+            cart = [];
+            updateCartCount();
+            navigateTo('home-page');
+        });
+
+        // Khởi tạo ứng dụng
+        window.onload = () => {
+            renderHomePage();
+            updateCartCount();
+        };
+
+    </script>
+
+</body>
+</html>

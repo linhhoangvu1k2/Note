@@ -1,0 +1,15 @@
+1. Ngữ cảnh xem phần mềm nằm đâu trong 1 hệ thống cùng các phần mềm khác (ecosystem map)
+Feature tree : Cây gốc , cành cây và lá (3 cấp)
+Event list : Phạm vi dự án
+Keeping the scope in focus.
+- yếu tố objectives , thay doi có tốt và tác dong ob ko , có thì thay doi 
+- Khi thay đổi phải danh gia chat luong thay đổi.
+V
+Vision and scope : Hạn chế phạm vi leo thang req , chống lại phạm vi
+Thời gian dự án là tùy thuộc theo các function của dự án 
+
+
+
+
+
+
