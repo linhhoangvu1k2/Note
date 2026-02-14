@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Phân loại Email Rác</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        padding: 40px;
+        background: #eef;
+      }
+      #drop-area {
+        width: 60%;
+        margin: 20px auto;
+        padding: 40px;
+        border: 2px dashed #555;
+        border-radius: 10px;
+        background-color: #fff;
+        color: #333;
+      }
+      #drop-area.hover {
+        background-color: #ddf;
+      }
+      #fileElem {
+        display: none;
+      }
+      textarea {
+        width: 60%;
+        height: 100px;
+        font-size: 16px;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        margin-top: 10px;
+      }
+      .result {
+        font-size: 20px;
+        font-weight: bold;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🧠 Phân loại Email Rác</h1>
+
+    <h3>Chọn cách nhập:</h3>
+    <h4>1️⃣ Nhập nội dung thủ công</h4>
+    <form action="/predict" method="post">
+      <textarea name="message" placeholder="Nhập nội dung email...">
+{{ message or '' }}</textarea
+      ><br />
+      <button type="submit">Phân loại</button>
+    </form>
+
+    <hr style="margin: 40px 0" />
+
+    <h4>2️⃣ Kéo thả hoặc tải lên file email (.eml hoặc .txt)</h4>
+    <div id="drop-area">
+      <p>Kéo thả tệp email vào đây hoặc</p>
+      <label
+        for="fileElem"
+        style="cursor: pointer; color: blue; text-decoration: underline"
+        >Chọn tệp</label
+      >
+      <input type="file" id="fileElem" accept=".eml,.txt" />
+    </div>
+
+    <form
+      id="uploadForm"
+      action="/predict_file"
+      method="post"
+      enctype="multipart/form-data"
+    >
+      <input
+        type="file"
+        id="hiddenFileInput"
+        name="email_file"
+        style="display: none"
+      />
+      <button type="submit">Phân loại từ file</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result">{{ prediction }}</div>
+    {% endif %}
+
+    <script>
+      const dropArea = document.getElementById("drop-area");
+      const fileInput = document.getElementById("fileElem");
+      const hiddenInput = document.getElementById("hiddenFileInput");
+
+      dropArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropArea.classList.add("hover");
+      });
+
+      dropArea.addEventListener("dragleave", () => {
+        dropArea.classList.remove("hover");
+      });
+
+      dropArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropArea.classList.remove("hover");
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          hiddenInput.files = e.dataTransfer.files;
+          dropArea.innerHTML = `<p>Đã chọn tệp: <b>${file.name}</b></p>`;
+        }
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          hiddenInput.files = e.target.files;
+          dropArea.innerHTML = `<p>Đã chọn tệp: <b>${file.name}</b></p>`;
+        }
+      });
+    </script>
+  </body>
+</html>
